@@ -1,78 +1,97 @@
-# PDF Document Processor with OCR
+# Document Identifier Extractor
 
-An AWS Lambda-ready Python application that extracts identifiers and data from PDF and image documents using Tesseract OCR and barcode detection. Designed to process shipping documents and extract INBSHIP and BATCH identifiers without requiring AWS Textract.
+A Python Lambda function that automatically extracts BATCH and INBSHIP identifiers from documents using OCR and barcode detection. Built with open-source tools (Tesseract, pyzbar) for cost-effective document processing without AWS Textract.
 
 ## Features
 
-- **OCR Text Extraction** — Uses Tesseract for reliable text recognition from PDFs and images
-- **Barcode Detection** — Detects and decodes barcodes using pyzbar
-- **Multi-Format Support** — Handles PDF, JPG, and PNG files
-- **Smart Pattern Matching** — OCR-error-tolerant regex patterns for INBSHIP and BATCH identifiers
-- **AWS Lambda Compatible** — Designed to run as Lambda function with base64-encoded input
-- **Configurable Detection Strategy** — Testing mode for debugging or production mode for efficiency
+- **OCR-based text extraction** using Tesseract for PDFs, JPGs, and PNGs
+- **Barcode detection** with automatic identifier extraction (INBSHIP: 5 digits, BATCH: 7 digits)
+- **OCR error correction** that handles common character misrecognition (O→0, I→1, S→5, B→8)
+- **Flexible detection strategy** with testing mode for debugging or sequential matching for production
+- **Lambda-ready** with base64 image encoding support
 
 ## Tech Stack
 
 - **Python 3.x**
-- **PyPDF2** — PDF manipulation
-- **Pillow** — Image processing
-- **pytesseract** — Tesseract OCR wrapper
-- **pyzbar** — Barcode detection
-- **AWS Lambda** — Serverless execution
+- **PyPDF2** – PDF manipulation
+- **PIL/Pillow** – Image processing
+- **pytesseract** – OCR text extraction
+- **pyzbar** – Barcode/QR code detection
 
 ## Setup
 
-1. **Clone and install dependencies:**
+### Prerequisites
+
+- Tesseract OCR must be installed on your system:
+  - **macOS**: `brew install tesseract`
+  - **Ubuntu/Debian**: `apt-get install tesseract-ocr`
+  - **Windows**: [Download installer](https://github.com/UB-Mannheim/tesseract/wiki)
+
+### Installation
+
+1. Create a virtual environment:
    ```bash
    python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
+   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
    ```
 
-2. **Install system dependencies:**
-   - **Tesseract OCR:** `brew install tesseract` (macOS) or `apt-get install tesseract-ocr` (Linux)
-   - **Zbar library:** `brew install zbar` (macOS) or `apt-get install libzbar0` (Linux)
-
-3. **Run tests:**
+2. Install Python dependencies:
    ```bash
-   python test_lambda.py
+   pip install -r requirements.txt
    ```
 
 ## Usage
 
+### Local Testing
+
+Run the test script with a sample image:
+
+```bash
+python test_lambda.py
+```
+
 ### Lambda Handler
 
-The `lambda_handler` function accepts a Lambda event with base64-encoded image/PDF data:
-
 ```python
+import base64
+from lambda_handler_no_textract import lambda_handler
+
+# Prepare base64-encoded image
+with open('document.png', 'rb') as f:
+    image_base64 = base64.b64encode(f.read()).decode('utf-8')
+
+# Create Lambda event
 event = {
-    "body": base64_encoded_image,
+    "body": image_base64,
     "isBase64Encoded": True,
     "options": {
         "extract_barcodes": True
     }
 }
 
+# Invoke handler
 result = lambda_handler(event, None)
+print(result)
 ```
 
-### DocumentProcessor Class
+### Configuration
 
-For direct use in Python:
+Edit `DocumentProcessor` class in `lambda_handler_no_textract.py`:
 
-```python
-from lambda_handler_no_textract import DocumentProcessor
+- `ENABLE_BARCODE_DETECTION` – Enable/disable barcode scanning
+- `TESTING_MODE` – When `True`, returns all detection results; when `False`, returns first match
 
-processor = DocumentProcessor()
-processor.ENABLE_BARCODE_DETECTION = True
-processor.TESTING_MODE = False
+## Output Format
 
-# Process document and extract identifiers
-result = processor.process_document(file_path)
+```json
+{
+  "statusCode": 200,
+  "body": {
+    "identifiers": {
+      "inbship": "12345",
+      "batch": "1234567"
+    },
+    "source": "barcode or text"
+  }
+}
 ```
-
-## Configuration
-
-Edit the `DocumentProcessor` class constants to customize behavior:
-- `ENABLE_BARCODE_DETECTION` — Enable/disable barcode scanning
-- `TESTING_MODE` — Return all detection results or stop at first match

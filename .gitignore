@@ -19,29 +19,19 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-MANIFEST
-pip-log.txt
-pip-delete-this-directory.txt
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
-.pytest_cache/
 
-# Virtual environments
+# Virtual Environments
 .venv/
 venv/
 env/
 ENV/
+
+# Environment files
 .env
 .env.*
 *.env
 
-# IDE
+# IDE and Editor
 .vscode/
 .idea/
 *.swp
@@ -50,18 +40,17 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Image and media files
+# Large test assets
 *.png
 *.jpg
 *.jpeg
-*.gif
-*.bmp
-*.tiff
+image.png
 
-# OS files
-.DS_Store
-.AppleDouble
-.LSOverride
-Thumbs.db
-ehthumbs.db
-Desktop.ini
+# Logs
+*.log
+logs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
