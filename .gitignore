@@ -40,11 +40,14 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Large test assets
+# Large files and assets
 *.png
 *.jpg
 *.jpeg
+*.gif
+*.pdf
 image.png
+test_assets/
 
 # Logs
 *.log
@@ -54,3 +57,9 @@ logs/
 .pytest_cache/
 .coverage
 htmlcov/
+.tox/
+
+# Build artifacts
+*.zip
+dist/
+build/
